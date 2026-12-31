@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutlu Yıllar Fatma ❤️ 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Custom Fonts & Base Styling */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f8fbff 0%, #eaf2fb 50%, #fdf2f4 100%);
+            min-height: 100vh;
+            color: #2b2d42;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        h1, h2, h3, .serif-font {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Full-screen Snow Canvas */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Container */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(180, 198, 220, 0.6);
+            box-shadow: 0 20px 50px rgba(45, 70, 100, 0.12), inset 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Glowing Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #c93b52 0%, #e05d73 50%, #b52b41 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(201, 59, 82, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(201, 59, 82, 0.45);
+        }
+
+        .btn-gold:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* 3D Card Flip Mechanics */
+        .memory-card {
+            perspective: 1000px;
+            aspect-ratio: 3 / 4;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .memory-card.flipped .card-inner,
+        .memory-card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        /* Hidden Side (Front) */
+        .card-front {
+            background: linear-gradient(145deg, #ffffff 0%, #eef4fa 100%);
+            border: 2px solid rgba(201, 59, 82, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(45, 70, 100, 0.1);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .memory-card:hover:not(.flipped):not(.matched) .card-front {
+            border-color: #c93b52;
+            box-shadow: 0 8px 22px rgba(201, 59, 82, 0.2);
+        }
+
+        .card-pattern {
+            position: absolute;
+            inset: 6px;
+            border: 1px dashed rgba(201, 59, 82, 0.3);
+            border-radius: 0.7rem;
+            pointer-events: none;
+        }
+
+        /* Revealed Photo Side (Back) */
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #ffffff;
+            border: 2px solid #c93b52;
+            box-shadow: 0 8px 20px rgba(45, 70, 100, 0.15);
+        }
+
+        .card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Matched Golden Glow Pulse */
+        @keyframes matchGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(243, 210, 121, 0.8);
+                border-color: #fff2b2;
+            }
+            50% {
+                box-shadow: 0 0 28px 6px rgba(212, 175, 55, 0.75);
+                border-color: #ffd700;
+            }
+            100% {
+                box-shadow: 0 0 14px 1px rgba(212, 175, 55, 0.45);
+                border-color: #d4af37;
+            }
+        }
+
+        .memory-card.matched .card-back {
+            animation: matchGlow 1.1s ease-out forwards;
+        }
+
+        /* Fade & Slide Transitions */
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating Music Button */
+        .audio-btn {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(201, 59, 82, 0.35);
+            color: #c93b52;
+            transition: all 0.3s ease;
+        }
+        .audio-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #c93b52;
+        }
+
+        /* Luxury Bouquet Animation */
+        @keyframes bouquetReveal {
+            0% { transform: scale(0.15) translateY(140px) rotate(-180deg); opacity: 0; }
+            22% { transform: scale(1.12) translateY(-25px) rotate(180deg); opacity: 1; }
+            38% { transform: scale(0.95) translateY(10px) rotate(360deg); opacity: 1; }
+            55% { transform: scale(1.15) translateY(-20px) rotate(345deg); opacity: 1; }
+            72% { transform: scale(1.02) translateY(5px) rotate(375deg); opacity: 1; }
+            86% { transform: scale(1.08) translateY(-8px) rotate(358deg); opacity: 1; }
+            100% { transform: scale(1.04) translateY(0) rotate(360deg); opacity: 1; }
+        }
+
+        .bouquet-animate {
+            animation: bouquetReveal 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatPetal {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.9; }
+            100% { transform: translateY(-90px) rotate(40deg); opacity: 0; }
+        }
+
+        .petal-float {
+            animation: floatPetal 2.2s ease-out infinite;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Background Falling Snow Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Background Audio Element -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://files.catbox.moe/a32r8h.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Top Corner Audio Toggle Button -->
+    <button id="audio-toggle" aria-label="Müziği Aç/Kapat" class="audio-btn fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium shadow-lg">
+        <span id="audio-icon">🔇</span>
+        <span id="audio-label" class="hidden sm:inline">Müzik Kapalı</span>
+    </button>
+
+    <!-- Main Wrapper -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto">
+
+        <!-- 1. WELCOME SCREEN -->
+        <section id="welcome-screen" class="glass-card rounded-3xl p-8 sm:p-12 text-center fade-in">
+            <div class="text-4xl sm:text-5xl mb-4 drop-shadow">❄️✨❤️</div>
+            <h1 class="text-3xl sm:text-5xl font-bold text-[#c93b52] tracking-wide mb-4 leading-tight">
+                YENI SENEMIZ KUTLU OLSUN ASKIM ❤️
+            </h1>
+            <p class="text-sm sm:text-lg text-[#3a405a] font-normal max-w-md mx-auto mb-8 leading-relaxed">
+                bu yilin bana verdigi en guzel hediye sensin
+            </p>
+            <button id="start-btn" class="btn-gold px-8 py-4 rounded-full font-semibold text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center gap-2">
+                <span>Oyuna Başla 🎁</span>
+            </button>
+            <p class="mt-6 text-sm text-[#c93b52] font-medium tracking-wider">
+                Kerem ❤️ Fatma ♾️
+            </p>
+        </section>
+
+        <!-- 2. GAME SCREEN -->
+        <section id="game-screen" class="glass-card rounded-3xl p-4 sm:p-7 hidden fade-in">
+            <!-- Header & Counters -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-[#c93b52]/20">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#c93b52]">Bizim Anılarımız</h2>
+                    <p class="text-xs sm:text-sm text-[#4a5568]">Aynı fotoğrafları eşleştir aşkım</p>
+                </div>
+                <div class="flex items-center justify-center gap-3 text-xs sm:text-sm font-medium">
+                    <div class="bg-white/80 border border-[#c93b52]/25 px-3.5 py-2 rounded-xl text-[#2b2d42]">
+                        Hamle Sayısı: <span id="moves-count" class="text-[#c93b52] font-semibold">0</span>
+                    </div>
+                    <div class="bg-white/80 border border-[#c93b52]/25 px-3.5 py-2 rounded-xl text-[#2b2d42]">
+                        Eşleşen: <span id="matches-count" class="text-[#c93b52] font-semibold">0</span>/6
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4x3 Desktop / 3x4 Mobile Card Grid -->
+            <div id="game-board" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full">
+                <!-- Cards will be dynamically generated here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 3. CELEBRATION / WIN MODAL -->
+    <div id="win-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-white/50 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-md w-full text-center border-2 border-[#c93b52]/40 fade-in">
+            <div class="text-5xl mb-3">🎉🥂❤️</div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#c93b52] mb-4">
+                Tebrikler Aşkım! 🎉
+            </h2>
+            <p class="text-sm sm:text-base text-[#3a405a] leading-relaxed mb-6">
+                Her bir fotoğrafımızda olduğu gibi 2027'nin her anı seninle güzel olsun. Seni çok seviyorum Fatma! — Kerem ❤️
+            </p>
+            <div class="text-xs text-[#c93b52] mb-6 bg-white/80 inline-block px-4 py-2 rounded-full border border-[#c93b52]/30">
+                Toplam <span id="final-moves" class="font-bold">0</span> hamlede tamamladın
+            </div>
+            <div class="flex flex-col gap-3 items-center">
+                <button id="open-letter-btn" class="btn-gold px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base cursor-pointer inline-flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <span>Kerem'in sana bıraktığı zarfı gör 💌</span>
+                </button>
+                <button id="replay-btn" class="px-6 py-2.5 rounded-full font-medium text-xs sm:text-sm text-[#c93b52] border border-[#c93b52]/40 bg-white/70 hover:bg-white cursor-pointer inline-flex items-center gap-2 transition">
+                    <span>Tekrar Oyna 🔄</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. LUXURY BOUQUET OVERLAY -->
+    <div id="bouquet-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-white/75 backdrop-blur-md">
+        <div class="relative flex flex-col items-center justify-center text-center bouquet-animate">
+            <div class="relative w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center">
+                <!-- Floating golden sparkles -->
+                <span class="absolute top-2 left-8 text-2xl petal-float" style="animation-delay: 0.1s;">✨</span>
+                <span class="absolute top-6 right-8 text-2xl petal-float" style="animation-delay: 0.4s;">🌸</span>
+                <span class="absolute bottom-14 left-4 text-xl petal-float" style="animation-delay: 0.7s;">❤️</span>
+                <span class="absolute bottom-16 right-4 text-xl petal-float" style="animation-delay: 0.3s;">✨</span>
+                <!-- Luxury Rose Bouquet SVG -->
+                <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Wrapping Paper (Back) -->
+                    <polygon points="60,95 180,95 148,210 92,210" fill="#f7e7eb" stroke="#d4af37" stroke-width="2.5"/>
+                    <polygon points="75,90 165,90 140,210 100,210" fill="#fffafa" stroke="#e2b4bd" stroke-width="1.5"/>
+                    <!-- Leaves -->
+                    <ellipse cx="78" cy="86" rx="22" ry="10" transform="rotate(-35 78 86)" fill="#4a7c59"/>
+                    <ellipse cx="162" cy="86" rx="22" ry="10" transform="rotate(35 162 86)" fill="#4a7c59"/>
+                    <ellipse cx="120" cy="68" rx="14" ry="24" fill="#3a6b48"/>
+                    <!-- Luxury Roses -->
+                    <circle cx="92" cy="82" r="22" fill="#c93b52"/>
+                    <circle cx="92" cy="82" r="14" fill="#e05d73"/>
+                    <circle cx="92" cy="82" r="7" fill="#a8283e"/>
+
+                    <circle cx="148" cy="82" r="22" fill="#c93b52"/>
+                    <circle cx="148" cy="82" r="14" fill="#e05d73"/>
+                    <circle cx="148" cy="82" r="7" fill="#a8283e"/>
+
+                    <circle cx="120" cy="64" r="24" fill="#b52b41"/>
+                    <circle cx="120" cy="64" r="15" fill="#d94e67"/>
+                    <circle cx="120" cy="64" r="7" fill="#8f1e30"/>
+
+                    <circle cx="105" cy="96" r="19" fill="#d94e67"/>
+                    <circle cx="105" cy="96" r="11" fill="#f08095"/>
+
+                    <circle cx="135" cy="96" r="19" fill="#d94e67"/>
+                    <circle cx="135" cy="96" r="11" fill="#f08095"/>
+
+                    <circle cx="120" cy="100" r="21" fill="#ffffff" stroke="#e8c8d0" stroke-width="1.5"/>
+                    <circle cx="120" cy="100" r="12" fill="#fdecef"/>
+                    <circle cx="120" cy="100" r="5" fill="#e8b8c4"/>
+
+                    <!-- Wrapping Paper (Front Fold) -->
+                    <polygon points="72,115 120,138 168,115 144,218 96,218" fill="#ffffff" stroke="#d4af37" stroke-width="2"/>
+                    <polygon points="72,115 120,138 100,218" fill="#f7eef0" stroke="#e5c9cf" stroke-width="1"/>
+                    <!-- Gold Silk Ribbon -->
+                    <rect x="92" y="162" width="56" height="10" rx="5" fill="#d4af37"/>
+                    <path d="M120 167 C95 150, 82 175, 114 170 Z" fill="#f3d279" stroke="#b89228" stroke-width="1.5"/>
+                    <path d="M120 167 C145 150, 158 175, 126 170 Z" fill="#f3d279" stroke="#b89228" stroke-width="1.5"/>
+                    <circle cx="120" cy="167" r="6" fill="#d4af37" stroke="#b89228" stroke-width="1"/>
+                </svg>
+            </div>
+            <p class="serif-font text-2xl sm:text-3xl font-bold text-[#c93b52] mt-2 tracking-wide">
+                Senin için, aşkım 🌹
+            </p>
+        </div>
+    </div>
+
+    <!-- 5. LOVE LETTER MODAL -->
+    <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-white/60 backdrop-blur-md">
+        <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center border-2 border-[#d4af37]/60 shadow-2xl fade-in relative max-h-[90vh] overflow-y-auto">
+            <div class="text-4xl mb-2">💌</div>
+            <h3 class="serif-font text-3xl sm:text-4xl font-bold text-[#c93b52] mb-5">
+                Fatma'ma...
+            </h3>
+            <p class="text-sm sm:text-base text-[#2b2d42] leading-relaxed whitespace-pre-line font-normal text-left sm:text-center bg-white/65 p-5 rounded-2xl border border-[#e5c9cf] shadow-inner">
+Sevgilim yeni yila girerken en buyuk dilegim yine seninle birlikte olmak. Hayatima girdigin icin, bana hissettirdigin her guzel sey icin cok sansli hissediyorum bazen kelimelerle anlatamasamda seni ne kadar sevdigimi ve benim icin ne kadar degerli oldugunu bilmeni istiyorum.
+
+yeni yilda hep beraber gulelim ve eglenelim cok ani biriktirelim ozellikle toggda :) gecen yilin en guzel yani sendin, yeni yilinda en guzel yani sensin, yine sen ol.
+
+Iyiki varsin, Iyiki benimlesin. Nice guzel yillarimiza guzeliimmmm
+            </p>
+            <p class="serif-font text-xl font-semibold text-[#c93b52] mt-5 mb-6">
+                — Kerem ❤️ Fatma ♾️
+            </p>
+            <button id="close-letter-btn" class="btn-gold px-7 py-3 rounded-full font-semibold text-sm sm:text-base cursor-pointer">
+                Sürprizi Gör 📸❤️
+            </button>
+        </div>
+    </div>
+
+    <!-- 6. SPECIAL EDITED PHOTO MODAL -->
+    <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-white/70 backdrop-blur-md">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border-2 border-[#c93b52]/40 shadow-2xl fade-in relative max-h-[92vh] overflow-y-auto">
+            <h3 class="serif-font text-3xl sm:text-4xl font-bold text-[#c93b52] mb-4 tracking-wide">
+                askim bak biz ❤️
+            </h3>
+            <div class="rounded-2xl overflow-hidden border-2 border-[#d4af37]/70 shadow-xl bg-white p-1.5 mb-5">
+                <img src="https://files.catbox.moe/vz4e8u.jpeg" alt="Aşkım bak biz" class="w-full h-auto max-h-[60vh] object-contain rounded-xl mx-auto" onerror="this.src='https://placehold.co/400x500/fdf2f4/c93b52?text=❤️'">
+            </div>
+            <button id="close-photo-btn" class="btn-gold px-7 py-3 rounded-full font-semibold text-sm sm:text-base cursor-pointer">
+                Bitir 🎆
+            </button>
+        </div>
+    </div>
+
+    <!-- 7. FINAL FIREWORKS & FEEDBACK MODAL -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div class="glass-card rounded-3xl p-7 sm:p-9 max-w-md w-full text-center border-2 border-[#d4af37]/70 shadow-2xl fade-in relative z-10 bg-white/85">
+            <div class="text-4xl mb-2">🎆❤️✨</div>
+            <h3 class="serif-font text-3xl sm:text-4xl font-bold text-[#c93b52] mb-2">
+                Nasıl Buldun Aşkım?
+            </h3>
+            <p class="text-xs sm:text-sm text-[#4a5568] mb-5">
+                Bu sürpriz ve yeni yılımız hakkında bana bir şeyler yazmak ister misin? 💌
+            </p>
+            <div id="feedback-form">
+                <textarea id="feedback-input" rows="4" placeholder="Buraya yazabilirsin güzelim..." class="w-full rounded-2xl p-4 text-sm text-[#2b2d42] bg-white/90 border border-[#c93b52]/30 focus:outline-none focus:border-[#c93b52] focus:ring-2 focus:ring-[#c93b52]/20 resize-none mb-4 shadow-inner"></textarea>
+                <div class="flex flex-col gap-2.5">
+                    <button id="send-feedback-btn" class="btn-gold px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base cursor-pointer w-full">
+                        Gönder ❤️
+                    </button>
+                    <button id="close-feedback-btn" class="px-6 py-2 rounded-full font-medium text-xs text-[#c93b52] hover:bg-white/60 cursor-pointer transition">
+                        Kapat
+                    </button>
+                </div>
+            </div>
+            <div id="feedback-success" class="hidden py-4">
+                <div class="text-5xl mb-3">🥰💖</div>
+                <p class="serif-font text-2xl font-bold text-[#c93b52] mb-2">Mesajın Bana Ulaştı!</p>
+                <p class="text-sm text-[#3a405a] mb-6">Seni çok seviyorum Fatma, nice güzel yıllarımıza... ♾️</p>
+                <button id="final-close-btn" class="btn-gold px-7 py-3 rounded-full font-semibold text-sm cursor-pointer">
+                    Başa Dön ❄️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // TELEGRAM BOT BİLDİRİM AYARLARI
+        // Aşağıdaki tırnakların içine kendi Bot Token ve Chat ID bilgilerini yaz:
+        // (Örn: BotFather'dan aldığın token ve @userinfobot'tan aldığın sayısal ID)
+        // ============================================================
+        const TELEGRAM_BOT_TOKEN = "9047335439:AAEmZAcHt90c-VPkD7uyciz0QCa2yhpN8JE";
+        const TELEGRAM_CHAT_ID = "BURAYA_CHAT_ID_YAPISTIR";
+
+        /**
+         * Telegram Bot API üzerinden bildirim gönderir.
+         * Token veya Chat ID henüz girilmediyse sessizce atlar.
+         */
+        async function sendTelegramNotification(message) {
+            try {
+                if (
+                    !TELEGRAM_BOT_TOKEN ||
+                    !TELEGRAM_CHAT_ID ||
+                    TELEGRAM_BOT_TOKEN.includes("BURAYA_") ||
+                    TELEGRAM_CHAT_ID.includes("BURAYA_")
+                ) {
+                    console.info("Telegram bildirimi atlandı: Token/Chat ID henüz girilmedi.");
+                    return;
+                }
+
+                const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: message,
+                        parse_mode: "HTML"
+                    })
+                });
+
+                if (!response.ok) {
+                    console.warn("Telegram API hatası:", response.status, await response.text());
+                }
+            } catch (err) {
+                // Ağ hatası olursa kullanıcı deneyimi bozulmasın diye sessizce yakala
+                console.warn("Telegram bildirimi gönderilemedi:", err);
+            }
+        }
+
+        // ============================================================
+        // OYUN VERİLERİ (6 ÖZEL FOTOĞRAF)
+        // ============================================================
+        const PHOTOS = [
+            "https://files.catbox.moe/jcx4sw.jpeg",
+            "https://files.catbox.moe/7l8bj7.jpeg",
+            "https://files.catbox.moe/bm3zlx.jpeg",
+            "https://files.catbox.moe/hpwfyu.jpeg",
+            "https://files.catbox.moe/3pe10a.jpeg",
+            "https://files.catbox.moe/e0obml.jpeg"
+        ];
+
+        // DOM Elements
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const gameScreen = document.getElementById("game-screen");
+        const gameBoard = document.getElementById("game-board");
+        const movesCountEl = document.getElementById("moves-count");
+        const matchesCountEl = document.getElementById("matches-count");
+        const winModal = document.getElementById("win-modal");
+        const finalMovesEl = document.getElementById("final-moves");
+        const startBtn = document.getElementById("start-btn");
+        const replayBtn = document.getElementById("replay-btn");
+        const openLetterBtn = document.getElementById("open-letter-btn");
+        const closeLetterBtn = document.getElementById("close-letter-btn");
+        const bouquetOverlay = document.getElementById("bouquet-overlay");
+        const letterModal = document.getElementById("letter-modal");
+        const photoModal = document.getElementById("photo-modal");
+        const closePhotoBtn = document.getElementById("close-photo-btn");
+        const feedbackModal = document.getElementById("feedback-modal");
+        const feedbackForm = document.getElementById("feedback-form");
+        const feedbackInput = document.getElementById("feedback-input");
+        const sendFeedbackBtn = document.getElementById("send-feedback-btn");
+        const closeFeedbackBtn = document.getElementById("close-feedback-btn");
+        const feedbackSuccess = document.getElementById("feedback-success");
+        const finalCloseBtn = document.getElementById("final-close-btn");
+        const bgMusic = document.getElementById("bgMusic");
+        const audioToggle = document.getElementById("audio-toggle");
+        const audioIcon = document.getElementById("audio-icon");
+        const audioLabel = document.getElementById("audio-label");
+
+        // Game State
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let moves = 0;
+        let matchedPairs = 0;
+        let isMusicPlaying = false;
+
+        // ============================================================
+        // MÜZİK KONTROLÜ
+        // ============================================================
+        bgMusic.volume = 0.45;
+
+        function updateAudioUI(playing) {
+            isMusicPlaying = playing;
+            if (playing) {
+                audioIcon.textContent = "🔊";
+                audioLabel.textContent = "Müzik Açık";
+            } else {
+                audioIcon.textContent = "🔇";
+                audioLabel.textContent = "Müzik Kapalı";
+            }
+        }
+
+        function playMusic() {
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => updateAudioUI(true))
+                    .catch((err) => {
+                        console.warn("Otomatik oynatma engellendi:", err);
+                        updateAudioUI(false);
+                    });
+            }
+        }
+
+        audioToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                updateAudioUI(false);
+            } else {
+                playMusic();
+            }
+        });
+
+        // İlk kullanıcı etkileşiminde (ekrana dokunma / kart çevirme / tıklama) müziği otomatik başlat
+        function autoStartMusicOnInteraction() {
+            if (!isMusicPlaying) {
+                playMusic();
+            }
+            document.removeEventListener("click", autoStartMusicOnInteraction);
+            document.removeEventListener("touchstart", autoStartMusicOnInteraction);
+        }
+        document.addEventListener("click", autoStartMusicOnInteraction, { once: true });
+        document.addEventListener("touchstart", autoStartMusicOnInteraction, { once: true });
+
+        // ============================================================
+        // HAFIZA OYUNU MANTIĞI
+        // ============================================================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function createBoard() {
+            gameBoard.innerHTML = "";
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+            moves = 0;
+            matchedPairs = 0;
+            movesCountEl.textContent = "0";
+            matchesCountEl.textContent = "0";
+
+            const deck = shuffle([...PHOTOS, ...PHOTOS]);
+            const icons = ["❄️", "❤️"];
+
+            deck.forEach((photoUrl, index) => {
+                const card = document.createElement("div");
+                card.className = "memory-card";
+                card.dataset.photo = photoUrl;
+
+                const icon = icons[index % 2];
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            <div class="card-pattern"></div>
+                            <span class="text-2xl sm:text-3xl drop-shadow">${icon}</span>
+                        </div>
+                        <div class="card-face card-back">
+                            <img src="${photoUrl}" alt="Bizim Anımız" loading="lazy" onerror="this.src='https://placehold.co/300x400/3d0f1e/f3d279?text=❤️'">
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener("click", () => handleCardClick(card));
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function handleCardClick(card) {
+            if (lockBoard) return;
+            if (card === firstCard) return;
+            if (card.classList.contains("matched")) return;
+
+            card.classList.add("flipped");
+
+            if (!firstCard) {
+                firstCard = card;
+                return;
+            }
+
+            secondCard = card;
+            moves++;
+            movesCountEl.textContent = moves;
+
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            const isMatch = firstCard.dataset.photo === secondCard.dataset.photo;
+
+            if (isMatch) {
+                firstCard.classList.add("matched");
+                secondCard.classList.add("matched");
+                matchedPairs++;
+                matchesCountEl.textContent = matchedPairs;
+
+                resetTurn();
+
+                if (matchedPairs === PHOTOS.length) {
+                    setTimeout(handleWin, 650);
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    firstCard.classList.remove("flipped");
+                    secondCard.classList.remove("flipped");
+                    resetTurn();
+                }, 950);
+            }
+        }
+
+        function resetTurn() {
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
+
+        function handleWin() {
+            finalMovesEl.textContent = moves;
+            winModal.classList.remove("hidden");
+            winModal.classList.add("flex");
+
+            launchConfetti();
+
+            sendTelegramNotification(
+                `🎉 <b>Fatma yılbaşı oyununu tamamladı!</b>\n\n` +
+                `📸 Tüm 6 çift fotoğrafı eşleştirdi.\n` +
+                `🔢 Toplam Hamle: <b>${moves}</b>`
+            );
+        }
+
+        function launchConfetti() {
+            if (typeof confetti !== "function") return;
+            const duration = 3800;
+            const end = Date.now() + duration;
+            const colors = ["#d4af37", "#f3d279", "#b22234", "#ffffff"];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.7 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.7 },
+                    colors: colors
+                });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            })();
+        }
+
+        // Event Listeners
+        startBtn.addEventListener("click", () => {
+            playMusic();
+            welcomeScreen.classList.add("hidden");
+            bouquetOverlay.classList.remove("hidden");
+            bouquetOverlay.classList.add("flex");
+            launchConfetti();
+
+            setTimeout(() => {
+                bouquetOverlay.classList.add("hidden");
+                bouquetOverlay.classList.remove("flex");
+                gameScreen.classList.remove("hidden");
+                createBoard();
+            }, 4500);
+
+            sendTelegramNotification("🎁 <b>Fatma</b> 'Oyuna Başla' butonuna tıkladı, buket animasyonunu gördü ve yılbaşı oyununu açtı! ❤️");
+        });
+
+        openLetterBtn.addEventListener("click", () => {
+            winModal.classList.add("hidden");
+            winModal.classList.remove("flex");
+            letterModal.classList.remove("hidden");
+            letterModal.classList.add("flex");
+            sendTelegramNotification("💌 <b>Fatma</b> Kerem'in bıraktığı yılbaşı zarfını açtı ve mektubu okuyor! ❤️");
+        });
+
+        closeLetterBtn.addEventListener("click", () => {
+            letterModal.classList.add("hidden");
+            letterModal.classList.remove("flex");
+            photoModal.classList.remove("hidden");
+            photoModal.classList.add("flex");
+            launchConfetti();
+            sendTelegramNotification("📸 <b>Fatma</b> mektubu okuduktan sonra 'askim bak biz' fotoğrafını gördü! ❤️");
+        });
+
+        closePhotoBtn.addEventListener("click", () => {
+            photoModal.classList.add("hidden");
+            photoModal.classList.remove("flex");
+            feedbackModal.classList.remove("hidden");
+            feedbackModal.classList.add("flex");
+            startFireworks();
+            launchConfetti();
+            sendTelegramNotification("🎆 <b>Fatma</b> 'Bitir' butonuna bastı ve havai fişekler eşliğinde yorum ekranını açtı! ❤️");
+        });
+
+        sendFeedbackBtn.addEventListener("click", async () => {
+            const comment = feedbackInput.value.trim();
+            if (!comment) {
+                feedbackInput.focus();
+                feedbackInput.classList.add("border-[#c93b52]");
+                return;
+            }
+            sendFeedbackBtn.disabled = true;
+            sendFeedbackBtn.textContent = "Gönderiliyor... 💌";
+            await sendTelegramNotification(
+                `💌 <b>Fatma'dan Yılbaşı Yorumu Geldi!</b>\n\n` +
+                `<blockquote>${comment}</blockquote>`
+            );
+            feedbackForm.classList.add("hidden");
+            feedbackSuccess.classList.remove("hidden");
+            launchConfetti();
+        });
+
+        closeFeedbackBtn.addEventListener("click", () => {
+            stopFireworks();
+            feedbackModal.classList.add("hidden");
+            feedbackModal.classList.remove("flex");
+            welcomeScreen.classList.remove("hidden");
+        });
+
+        finalCloseBtn.addEventListener("click", () => {
+            stopFireworks();
+            feedbackModal.classList.add("hidden");
+            feedbackModal.classList.remove("flex");
+            feedbackForm.classList.remove("hidden");
+            feedbackSuccess.classList.add("hidden");
+            feedbackInput.value = "";
+            sendFeedbackBtn.disabled = false;
+            sendFeedbackBtn.textContent = "Gönder ❤️";
+            welcomeScreen.classList.remove("hidden");
+        });
+
+        // ============================================================
+        // HAVAİ FİŞEK ANİMASYONU (CANVAS)
+        // ============================================================
+        const fwCanvas = document.getElementById("fireworks-canvas");
+        const fwCtx = fwCanvas.getContext("2d");
+        let fwParticles = [];
+        let fwTimer = null;
+        let fwAnimId = null;
+
+        function resizeFwCanvas() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+
+        function createFireworkBurst(x, y) {
+            const colors = ["#ff4d6d", "#ffd700", "#ffffff", "#ff8fab", "#f3d279", "#72efdd"];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 45;
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const speed = Math.random() * 4.5 + 1.5;
+                fwParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color,
+                    radius: Math.random() * 2.5 + 1.2,
+                    decay: Math.random() * 0.015 + 0.012
+                });
+            }
+        }
+
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwParticles = fwParticles.filter((p) => p.alpha > 0.02);
+            for (const p of fwParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.05; // gravity
+                p.alpha -= p.decay;
+                fwCtx.save();
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                fwCtx.fillStyle = p.color;
+                fwCtx.fill();
+                fwCtx.restore();
+            }
+            fwAnimId = requestAnimationFrame(animateFireworks);
+        }
+
+        function startFireworks() {
+            resizeFwCanvas();
+            window.addEventListener("resize", resizeFwCanvas);
+            fwParticles = [];
+            createFireworkBurst(fwCanvas.width * 0.25, fwCanvas.height * 0.3);
+            createFireworkBurst(fwCanvas.width * 0.75, fwCanvas.height * 0.28);
+            animateFireworks();
+            fwTimer = setInterval(() => {
+                const x = Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1;
+                const y = Math.random() * fwCanvas.height * 0.45 + fwCanvas.height * 0.1;
+                createFireworkBurst(x, y);
+            }, 850);
+        }
+
+        function stopFireworks() {
+            clearInterval(fwTimer);
+            cancelAnimationFrame(fwAnimId);
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwParticles = [];
+        }
+
+        replayBtn.addEventListener("click", () => {
+            winModal.classList.add("hidden");
+            winModal.classList.remove("flex");
+            createBoard();
+        });
+
+        // ============================================================
+        // ARKA PLAN KAR YAĞIŞI ANİMASYONU (CANVAS)
+        // ============================================================
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            resizeCanvas();
+            snowflakes = [];
+            const count = Math.min(120, Math.floor((window.innerWidth * window.innerHeight) / 10000));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.8 + 0.8,
+                    speedY: Math.random() * 1.2 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.65 + 0.25
+                });
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(210, 225, 245, ${flake.opacity + 0.2})`;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.25;
+
+                if (flake.y > canvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * canvas.width;
+                }
+                if (flake.x > canvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = canvas.width;
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener("resize", initSnow);
+
+        window.onload = () => {
+            initSnow();
+            animateSnow();
+            sendTelegramNotification("❄️ <b>Fatma</b> 2027 Yılbaşı sitesine giriş yaptı! ❤️");
+        };
+    </script>
+</body>
+</html>
